@@ -16,21 +16,23 @@ export default function FullPost() {
     <div className="pt-8 pb-30 max-w-183 mx-auto px-8 sm:px-0">
       <ContentTemplate content={post} full={true} />
       <CommentForm postId={post.id} />
-      {post.comments.length === 0 ? (
-        <div className="text-black/50 dark:text-white/50 text-center mt-10 text-sm sm:text-base">
-          There are no comments under this post yet, be the first to comment!
-        </div>
-      ) : (
-        post.comments
-          .filter((comment) => !comment.commentId)
-          .toSorted(
-            (commentA, commentB) =>
-              new Date(commentB.createdAt) - new Date(commentA.createdAt),
-          )
-          .map((comment) => (
-            <ContentTemplate key={comment.id} content={comment} />
-          ))
-      )}
+      <div className="flex flex-col gap-8">
+        {post.comments.length === 0 ? (
+          <div className="text-black/50 dark:text-white/50 text-center mt-10 text-sm sm:text-base">
+            There are no comments under this post yet, be the first to comment!
+          </div>
+        ) : (
+          post.comments
+            .filter((comment) => !comment.commentId)
+            .toSorted(
+              (commentA, commentB) =>
+                new Date(commentB.createdAt) - new Date(commentA.createdAt),
+            )
+            .map((comment) => (
+              <ContentTemplate key={comment.id} content={comment} />
+            ))
+        )}
+      </div>
     </div>
   );
 }
