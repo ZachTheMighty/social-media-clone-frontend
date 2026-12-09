@@ -1,11 +1,17 @@
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { format } from "timeago.js";
 import parse from "html-react-parser";
 import CommentVote from "./comment_vote.jsx";
 import CommentDelete from "./comment_delete.jsx";
 export default function ProfileComment({ comment }) {
+  const navigate = useNavigate();
   return (
-    <div className="sm:max-w-183 hover:bg-[#F6F8F9] dark:hover:bg-[#181C1F] cursor-pointer rounded-2xl px-4 py-2 my-1 relative text-xs flex flex-col gap-2">
+    <div
+      onClick={() => {
+        navigate(`/posts/${comment.post.id}?comment=${comment.id}`);
+      }}
+      className="sm:max-w-183 hover:bg-[#F6F8F9] dark:hover:bg-[#181C1F] cursor-pointer rounded-2xl px-4 py-2 my-1 relative text-xs flex flex-col gap-2"
+    >
       <div className="flex justify-between">
         <Link
           onClick={(event) => event.stopPropagation()}

@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import parse from "html-react-parser";
 import { format } from "timeago.js";
 import { useAuth } from "../contexts/auth_context";
@@ -16,6 +16,7 @@ export default function ContentTemplate({ content, full = false }) {
   const commentRef = useRef(null);
   const [commentHeight, setCommentHeight] = useState(null);
   const { loggedInUser } = useAuth();
+  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
   const contentName = content.title ? "post" : "comment";
@@ -27,12 +28,17 @@ export default function ContentTemplate({ content, full = false }) {
     setCommentHeight(commentDiv.lastChild.offsetHeight);
   }, [commentRef, loggedInUser.allPosts]);
 
+  useEffect(() => {
+    if (+searchParams.get("comment") === content.id)
+      commentRef.current.scrollIntoView();
+  }, []);
+
   return (
     <div
       onClick={() => {
         !full && content.title && navigate(`/${contentName}s/${content.id}`);
       }}
-      className={`${content.title && `sm:max-w-183 ${!full && "hover:bg-[#F6F8F9] dark:hover:bg-[#181C1F] cursor-pointer`"} rounded-2xl px-4 py-2 my-1 `} relative `}
+      className={`${content.title && `sm:max-w-183 ${!full && "hover:bg-[#F6F8F9] dark:hover:bg-[#181C1F] cursor-pointer`"} rounded-2xl px-4 py-2 my-1 `} relative ${content.id === +searchParams.get("comment") && "bg-yellow-100/50"}`}
       ref={commentRef}
     >
       <div className="flex items-center justify-between text-xs gap-1">
