@@ -7,7 +7,7 @@ export default function CommentForm({
   commentId,
   postId,
   isReplying,
-  setIsReplying,
+  setIsReplying = () => {},
   username,
 }) {
   const { loggedInUser, setUser } = useAuth();

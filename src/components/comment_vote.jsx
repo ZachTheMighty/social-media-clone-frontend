@@ -2,7 +2,7 @@ import { ThumbsUp, ThumbsDown, MessageCircle } from "lucide-react";
 import { useAuth } from "../contexts/auth_context";
 import fetchCustom from "../utils/fetch_custom";
 
-export default function CommentTools({ content, setIsReplying }) {
+export default function CommentVote({ content, setIsReplying }) {
   const { loggedInUser, setUser } = useAuth();
   const contentName = content.title ? "post" : "comment";
   const vote = content.votes.find(

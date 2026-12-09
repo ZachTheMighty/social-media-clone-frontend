@@ -1,51 +1,24 @@
 import { Link } from "react-router";
 import parse from "html-react-parser";
-import { Trash, Pen } from "lucide-react";
 import { format } from "timeago.js";
-import fetchCustom from "../utils/fetch_custom";
 import { useAuth } from "../contexts/auth_context";
 import { useEffect, useRef, useState } from "react";
-import ConfirmDialogBox from "./confirm_dialog_box";
 import EditContent from "./edit_content.jsx";
 import { useNavigate } from "react-router";
 import CommentForm from "./comment_form.jsx";
 import Replies from "./replies.jsx";
-import CommentTools from "./comment_tools.jsx";
+import CommentVote from "./comment_vote.jsx";
+import CommentDelete from "./comment_delete.jsx";
 
 export default function ContentTemplate({ content, full = false }) {
   const [isEditable, setIsEditable] = useState(false);
   const [isReplying, setIsReplying] = useState(false);
-  const dialogRef = useRef(null);
   const commentRef = useRef(null);
   const [commentHeight, setCommentHeight] = useState(null);
-  const { loggedInUser, setUser } = useAuth();
-
+  const { loggedInUser } = useAuth();
   const navigate = useNavigate();
 
   const contentName = content.title ? "post" : "comment";
-
-  const deleteContent = () => {
-    fetchCustom(
-      `${contentName}s/${content.id}`,
-      true,
-      "delete",
-      JSON.stringify({ postId: content?.postId }),
-    )
-      .then((response) => response.json())
-      .then((data) => {
-        content.title
-          ? setUser({
-              ...loggedInUser,
-              allPosts: loggedInUser.allPosts.filter((p) => p.id !== data.id),
-            })
-          : setUser({
-              ...loggedInUser,
-              allPosts: loggedInUser.allPosts.map((p) =>
-                p.id === data.id ? data : p,
-              ),
-            });
-      });
-  };
 
   useEffect(() => {
     if (content.title) return;
@@ -59,7 +32,7 @@ export default function ContentTemplate({ content, full = false }) {
       onClick={() => {
         !full && content.title && navigate(`/${contentName}s/${content.id}`);
       }}
-      className={`${content.title && `sm:max-w-183 ${!full && "hover:bg-[#F6F8F9] dark:hover:bg-[#181C1F] cursor-pointer`"} rounded-2xl px-4 py-2 my-1 `} relative`}
+      className={`${content.title && `sm:max-w-183 ${!full && "hover:bg-[#F6F8F9] dark:hover:bg-[#181C1F] cursor-pointer`"} rounded-2xl px-4 py-2 my-1 `} relative `}
       ref={commentRef}
     >
       <div className="flex items-center justify-between text-xs gap-1">
@@ -106,31 +79,11 @@ export default function ContentTemplate({ content, full = false }) {
           )}
         </div>
         {content.author.username === loggedInUser.username && (
-          <div className="flex gap-2">
-            {!isEditable && (
-              <Pen
-                onClick={(event) => {
-                  event.stopPropagation();
-                  setIsEditable((prevEditable) => !prevEditable);
-                }}
-                size={16}
-                className="hover:text-[#6A5CFF] active:text-black cursor-pointer"
-              />
-            )}
-            <Trash
-              size={16}
-              className="hover:text-red-500 active:text-black cursor-pointer"
-              onClick={(event) => {
-                event.stopPropagation();
-                dialogRef.current.showModal();
-              }}
-            />
-            <ConfirmDialogBox
-              content={contentName}
-              dialogRef={dialogRef}
-              deleteFn={deleteContent}
-            />
-          </div>
+          <CommentDelete
+            content={content}
+            isEditable={isEditable}
+            setIsEditable={setIsEditable}
+          />
         )}
       </div>
       {content.title && (
@@ -151,7 +104,7 @@ export default function ContentTemplate({ content, full = false }) {
           >
             <div className="my-4">{parse(content.content)}</div>
           </div>
-          <CommentTools
+          <CommentVote
             content={content}
             setIsReplying={() => setIsReplying(true)}
           />
