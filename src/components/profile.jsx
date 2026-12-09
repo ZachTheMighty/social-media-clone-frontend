@@ -6,6 +6,8 @@ import { Link } from "react-router";
 import NotFound from "./not_found";
 import FollowDialogBox from "./follow_dialog_box";
 import { useRef, useState } from "react";
+import ContentTemplate from "./content_template";
+import ProfileComment from "./profile_comment";
 
 export default function Profile() {
   const { username } = useParams();
@@ -13,6 +15,9 @@ export default function Profile() {
   const { loggedInUser, setUser } = useAuth();
   const dialogRef = useRef(null);
   const [content, setContent] = useState("");
+  const [tab, setTab] = useState({
+    name: "overview",
+  });
 
   if (isLoading) return;
 
@@ -26,6 +31,22 @@ export default function Profile() {
       : users.find((user) => user.username === username);
 
   if (!user) return <NotFound />;
+
+  const tabs = [
+    {
+      name: "overview",
+      content: [
+        ...user.allPosts.filter((p) => p.author.username === user.username),
+        ...user.allPosts
+          .filter((p) => p.author.username === user.username)
+          .map((p) => p.comments)
+          .flat()
+          .filter((c) => c.author.username === user.username),
+      ],
+    },
+  ];
+
+  const tabContent = tab.content ?? tabs[0].content;
 
   const openDialog = (content) => {
     dialogRef.current.showModal();
@@ -126,6 +147,29 @@ export default function Profile() {
           Follow
         </button>
       )}
+
+      <div className="flex my-8 justify-between">
+        {Object.values(tabs).map((t) => (
+          <div
+            key={t.name}
+            onClick={() => setTab({ name: t.name, content: t.content })}
+            className={`font-bold px-4 py-3 rounded-full ${tab.name === t.name && "bg-gray-300 dark:bg-white/20"} hover:cursor-pointer text-sm`}
+          >
+            {t.name[0].toUpperCase() + t.name.slice(1)}
+          </div>
+        ))}
+      </div>
+      <div className="flex flex-col gap-4 mb-20">
+        {tabContent
+          .toSorted((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+          .map((c, index) => {
+            return c.title ? (
+              <ContentTemplate key={index} content={c} />
+            ) : (
+              <ProfileComment key={index} comment={c} user={user} />
+            );
+          })}
+      </div>
     </div>
   );
 }
