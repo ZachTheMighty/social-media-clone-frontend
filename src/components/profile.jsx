@@ -39,6 +39,15 @@ export default function Profile() {
     .flat()
     .filter((c) => c.author.username === user.username);
 
+  const userSaved = [
+    ...userPosts.filter((p) =>
+      p.savedBy.find((s) => s.user.username === user.username),
+    ),
+    ...userComments.filter((c) =>
+      c.savedBy.find((s) => s.user.username === user.username),
+    ),
+  ];
+
   const tabs = [
     {
       name: "overview",
@@ -46,11 +55,15 @@ export default function Profile() {
     },
     {
       name: "posts",
-      content: [...userPosts],
+      content: userPosts,
     },
     {
       name: "comments",
-      content: [...userComments],
+      content: userComments,
+    },
+    {
+      name: "saved",
+      content: userSaved,
     },
     {
       name: "upvoted",
@@ -63,7 +76,7 @@ export default function Profile() {
       ],
     },
     {
-      name: "downvote",
+      name: "downvoted",
       content: [
         ...user.allPosts.filter(
           (p) =>

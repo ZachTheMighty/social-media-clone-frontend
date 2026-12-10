@@ -2,7 +2,7 @@ import { Link, useNavigate } from "react-router";
 import { format } from "timeago.js";
 import parse from "html-react-parser";
 import CommentVote from "./comment_vote.jsx";
-import CommentDelete from "./comment_delete.jsx";
+import CommentTools from "./comment_tools.jsx";
 export default function ProfileComment({ comment }) {
   const navigate = useNavigate();
   return (
@@ -20,7 +20,7 @@ export default function ProfileComment({ comment }) {
         >
           {comment.post.title}
         </Link>
-        <CommentDelete content={comment} />
+        <CommentTools content={comment} />
       </div>
       <div className="flex gap-1">
         <div className="font-bold">{comment.author.username}</div>

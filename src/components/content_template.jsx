@@ -8,7 +8,7 @@ import { useNavigate } from "react-router";
 import CommentForm from "./comment_form.jsx";
 import Replies from "./replies.jsx";
 import CommentVote from "./comment_vote.jsx";
-import CommentDelete from "./comment_delete.jsx";
+import CommentTools from "./comment_tools.jsx";
 
 export default function ContentTemplate({ content, full = false }) {
   const [isEditable, setIsEditable] = useState(false);
@@ -84,13 +84,11 @@ export default function ContentTemplate({ content, full = false }) {
             </>
           )}
         </div>
-        {content.author.username === loggedInUser.username && (
-          <CommentDelete
-            content={content}
-            isEditable={isEditable}
-            setIsEditable={setIsEditable}
-          />
-        )}
+        <CommentTools
+          content={content}
+          isEditable={isEditable}
+          setIsEditable={setIsEditable}
+        />
       </div>
       {content.title && (
         <div className={`my-2 font-bold text-lg ${!full && "line-clamp-2"}`}>
