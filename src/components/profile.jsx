@@ -34,7 +34,6 @@ export default function Profile() {
     (p) => p.author.username === user.username,
   );
   const userComments = user.allPosts
-    .filter((p) => p.author.username === user.username)
     .map((p) => p.comments)
     .flat()
     .filter((c) => c.author.username === user.username);
@@ -190,15 +189,18 @@ export default function Profile() {
       )}
 
       <div className="flex my-8 justify-between">
-        {Object.values(tabs).map((t, index) => (
-          <div
-            key={t.name}
-            onClick={() => setTabIndex(index)}
-            className={`font-bold px-4 py-3 rounded-full ${tabIndex === index && "bg-gray-300 dark:bg-white/20"} hover:cursor-pointer text-sm`}
-          >
-            {t.name[0].toUpperCase() + t.name.slice(1)}
-          </div>
-        ))}
+        {Object.values(tabs).map((t, index) => {
+          if (index > 2 && user.username !== loggedInUser.username) return;
+          return (
+            <div
+              key={t.name}
+              onClick={() => setTabIndex(index)}
+              className={`font-bold px-4 py-3 rounded-full ${tabIndex === index && "bg-gray-300 dark:bg-white/20"} hover:cursor-pointer text-sm`}
+            >
+              {t.name[0].toUpperCase() + t.name.slice(1)}
+            </div>
+          );
+        })}
       </div>
       <div className="flex flex-col gap-4 mb-20">
         {tabContent
