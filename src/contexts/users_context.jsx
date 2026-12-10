@@ -12,7 +12,20 @@ export function UsersProvider({ children }) {
   useEffect(() => {
     fetchCustom("users", true)
       .then((response) => response.json())
-      .then((data) => setUsers(data))
+      .then((data) => {
+        setUsers(data);
+        setUsers((prevUsers) => {
+          return prevUsers.map((user) => {
+            return {
+              ...user,
+              allPosts: [
+                ...user.posts,
+                ...user.following.map((user) => user.posts).flat(),
+              ],
+            };
+          });
+        });
+      })
       .finally(() => setIsLoading(false));
   }, [isAuth]);
 

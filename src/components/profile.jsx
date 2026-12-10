@@ -6,6 +6,8 @@ import { Link } from "react-router";
 import NotFound from "./not_found";
 import FollowDialogBox from "./follow_dialog_box";
 import { useRef, useState } from "react";
+import ContentTemplate from "./content_template";
+import ProfileComment from "./profile_comment";
 
 export default function Profile() {
   const { username } = useParams();
@@ -13,6 +15,7 @@ export default function Profile() {
   const { loggedInUser, setUser } = useAuth();
   const dialogRef = useRef(null);
   const [content, setContent] = useState("");
+  const [tabIndex, setTabIndex] = useState(0);
 
   if (isLoading) return;
 
@@ -26,6 +29,64 @@ export default function Profile() {
       : users.find((user) => user.username === username);
 
   if (!user) return <NotFound />;
+
+  const userPosts = user.allPosts.filter(
+    (p) => p.author.username === user.username,
+  );
+  const userComments = user.allPosts
+    .map((p) => p.comments)
+    .flat()
+    .filter((c) => c.author.username === user.username);
+
+  const userSaved = [
+    ...userPosts.filter((p) =>
+      p.savedBy.find((s) => s.user.username === user.username),
+    ),
+    ...userComments.filter((c) =>
+      c.savedBy.find((s) => s.user.username === user.username),
+    ),
+  ];
+
+  const tabs = [
+    {
+      name: "overview",
+      content: [...userPosts, ...userComments],
+    },
+    {
+      name: "posts",
+      content: userPosts,
+    },
+    {
+      name: "comments",
+      content: userComments,
+    },
+    {
+      name: "saved",
+      content: userSaved,
+    },
+    {
+      name: "upvoted",
+      content: [
+        ...user.allPosts.filter(
+          (p) =>
+            p.votes.find((v) => v.user.username === user.username)?.state ===
+            "UP",
+        ),
+      ],
+    },
+    {
+      name: "downvoted",
+      content: [
+        ...user.allPosts.filter(
+          (p) =>
+            p.votes.find((v) => v.user.username === user.username)?.state ===
+            "DOWN",
+        ),
+      ],
+    },
+  ];
+
+  const tabContent = tabs[tabIndex].content;
 
   const openDialog = (content) => {
     dialogRef.current.showModal();
@@ -126,6 +187,32 @@ export default function Profile() {
           Follow
         </button>
       )}
+
+      <div className="flex my-8 justify-between">
+        {Object.values(tabs).map((t, index) => {
+          if (index > 2 && user.username !== loggedInUser.username) return;
+          return (
+            <div
+              key={t.name}
+              onClick={() => setTabIndex(index)}
+              className={`font-bold px-4 py-3 rounded-full ${tabIndex === index && "bg-gray-300 dark:bg-white/20"} hover:cursor-pointer text-sm`}
+            >
+              {t.name[0].toUpperCase() + t.name.slice(1)}
+            </div>
+          );
+        })}
+      </div>
+      <div className="flex flex-col gap-4 mb-20">
+        {tabContent
+          .toSorted((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+          .map((c, index) => {
+            return c.title ? (
+              <ContentTemplate key={index} content={c} />
+            ) : (
+              <ProfileComment key={index} comment={c} user={user} />
+            );
+          })}
+      </div>
     </div>
   );
 }
