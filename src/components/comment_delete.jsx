@@ -37,7 +37,8 @@ export default function CommentDelete({ content, isEditable, setIsEditable }) {
       {!isEditable && (
         <Pen
           onClick={(event) => {
-            setIsEditable && event.stopPropagation();
+            if (!setIsEditable) return;
+            event.stopPropagation();
             setIsEditable((prevEditable) => !prevEditable);
           }}
           size={16}

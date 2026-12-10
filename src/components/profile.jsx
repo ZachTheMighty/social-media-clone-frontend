@@ -15,9 +15,7 @@ export default function Profile() {
   const { loggedInUser, setUser } = useAuth();
   const dialogRef = useRef(null);
   const [content, setContent] = useState("");
-  const [tab, setTab] = useState({
-    name: "overview",
-  });
+  const [tabIndex, setTabIndex] = useState(0);
 
   if (isLoading) return;
 
@@ -32,21 +30,51 @@ export default function Profile() {
 
   if (!user) return <NotFound />;
 
+  const userPosts = user.allPosts.filter(
+    (p) => p.author.username === user.username,
+  );
+  const userComments = user.allPosts
+    .filter((p) => p.author.username === user.username)
+    .map((p) => p.comments)
+    .flat()
+    .filter((c) => c.author.username === user.username);
+
   const tabs = [
     {
       name: "overview",
+      content: [...userPosts, ...userComments],
+    },
+    {
+      name: "posts",
+      content: [...userPosts],
+    },
+    {
+      name: "comments",
+      content: [...userComments],
+    },
+    {
+      name: "upvoted",
       content: [
-        ...user.allPosts.filter((p) => p.author.username === user.username),
-        ...user.allPosts
-          .filter((p) => p.author.username === user.username)
-          .map((p) => p.comments)
-          .flat()
-          .filter((c) => c.author.username === user.username),
+        ...user.allPosts.filter(
+          (p) =>
+            p.votes.find((v) => v.user.username === user.username)?.state ===
+            "UP",
+        ),
+      ],
+    },
+    {
+      name: "downvote",
+      content: [
+        ...user.allPosts.filter(
+          (p) =>
+            p.votes.find((v) => v.user.username === user.username)?.state ===
+            "DOWN",
+        ),
       ],
     },
   ];
 
-  const tabContent = tab.content ?? tabs[0].content;
+  const tabContent = tabs[tabIndex].content;
 
   const openDialog = (content) => {
     dialogRef.current.showModal();
@@ -149,11 +177,11 @@ export default function Profile() {
       )}
 
       <div className="flex my-8 justify-between">
-        {Object.values(tabs).map((t) => (
+        {Object.values(tabs).map((t, index) => (
           <div
             key={t.name}
-            onClick={() => setTab({ name: t.name, content: t.content })}
-            className={`font-bold px-4 py-3 rounded-full ${tab.name === t.name && "bg-gray-300 dark:bg-white/20"} hover:cursor-pointer text-sm`}
+            onClick={() => setTabIndex(index)}
+            className={`font-bold px-4 py-3 rounded-full ${tabIndex === index && "bg-gray-300 dark:bg-white/20"} hover:cursor-pointer text-sm`}
           >
             {t.name[0].toUpperCase() + t.name.slice(1)}
           </div>
