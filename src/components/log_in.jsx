@@ -29,6 +29,17 @@ export default function Login() {
     setIsAuth("");
   };
 
+  const handleGuestSignIn = (event) => {
+    event.preventDefault();
+
+    fetchCustom("tokens/guest", false, "post")
+      .then((response) => response.json())
+      .then((data) => {
+        localStorage.setItem("token", data.token);
+        setIsAuth("");
+      });
+  };
+
   return (
     <div className="min-h-screen flex justify-center items-center">
       <div className="w-full sm:w-150 px-4 sm:px-16 py-8 rounded-md ">
@@ -60,8 +71,16 @@ export default function Login() {
               to="/sign-up"
               className="text-teal-500 hover:text-teal-600 active:text-teal-500"
             >
-              Sign up
+              Sign up{" "}
             </Link>
+            or{" "}
+            <button
+              onClick={(event) => handleGuestSignIn(event)}
+              className="text-teal-500 hover:text-teal-600 active:text-teal-500"
+            >
+              Sign in
+            </button>{" "}
+            as a guest.
           </div>
         </form>
       </div>

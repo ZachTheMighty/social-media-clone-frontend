@@ -15,6 +15,7 @@ export function UsersProvider({ children }) {
       .then((data) => {
         setUsers(data);
         setUsers((prevUsers) => {
+          if (!isAuth) return;
           return prevUsers.map((user) => {
             return {
               ...user,
