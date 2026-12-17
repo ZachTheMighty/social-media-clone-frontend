@@ -51,10 +51,13 @@ export default function SignUp() {
 
     dataToSend.append("file", formData.photo.file);
 
-    const response = await fetch("http://localhost:8080/users", {
-      method: "post",
-      body: dataToSend,
-    });
+    const response = await fetch(
+      "https://social-media-clone-backend-jp0x.onrender.com/users",
+      {
+        method: "post",
+        body: dataToSend,
+      },
+    );
 
     const data = await response.json();
     setLoading(false);

@@ -48,13 +48,16 @@ export default function EditProfile() {
 
     dataToSend.append("file", formData.photo.file);
 
-    const response = await fetch("http://localhost:8080/users", {
-      headers: {
-        authorization: `Bearer ${localStorage.getItem("token")}`,
+    const response = await fetch(
+      "https://social-media-clone-backend-jp0x.onrender.com/users",
+      {
+        headers: {
+          authorization: `Bearer ${localStorage.getItem("token")}`,
+        },
+        method: "put",
+        body: dataToSend,
       },
-      method: "put",
-      body: dataToSend,
-    });
+    );
 
     const data = await response.json();
     setLoading(false);
