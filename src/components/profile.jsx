@@ -39,7 +39,7 @@ export default function Profile() {
     .filter((c) => c.author.username === user.username);
 
   const userSaved = [
-    ...userPosts.filter((p) =>
+    ...user.allPosts.filter((p) =>
       p.savedBy.find((s) => s.user.username === user.username),
     ),
     ...userComments.filter((c) =>
