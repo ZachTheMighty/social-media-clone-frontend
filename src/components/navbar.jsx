@@ -1,4 +1,4 @@
-import { SquarePlus, Bell } from "lucide-react";
+import { SquarePlus } from "lucide-react";
 import { useAuth } from "../contexts/auth_context.jsx";
 import { Link } from "react-router";
 import { useSidebar } from "../contexts/sidebar_context.jsx";
@@ -22,10 +22,6 @@ export default function Navbar() {
           <ThemeSwitch />
           <NavbarElement to="posts/new">
             <SquarePlus size={19} />
-          </NavbarElement>
-
-          <NavbarElement to="notifications">
-            <Bell size={19} />
           </NavbarElement>
         </div>
         <NavbarElement to={`profile/${loggedInUser.username}`}>

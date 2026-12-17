@@ -54,7 +54,7 @@ export default function Edditor({
           "undo redo | blocks | " +
           "bold italic forecolor | alignleft aligncenter " +
           "alignright alignjustify | bullist numlist outdent indent | " +
-          "removeformat | help",
+          "removeformat | help | image",
         content_style:
           "body { font-family:Helvetica,Arial,sans-serif; font-size:14px }",
         content_css: `${theme === "light" ? "default" : "dark"}`,
