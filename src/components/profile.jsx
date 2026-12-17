@@ -136,7 +136,7 @@ export default function Profile() {
       <div className="flex items-center gap-6">
         <img
           src={user.picture}
-          className="w-30 h-30 object-cover rounded-full"
+          className="w-20 h-20 sm:w-30 sm:h-30 object-cover rounded-full"
         />
         <div>
           <div className="font-bold text-2xl">{user.username}</div>
@@ -188,14 +188,14 @@ export default function Profile() {
         </button>
       )}
 
-      <div className="flex my-8 justify-between">
+      <div className="flex my-8 justify-between overflow-x-scroll">
         {Object.values(tabs).map((t, index) => {
           if (index > 2 && user.username !== loggedInUser.username) return;
           return (
             <div
               key={t.name}
               onClick={() => setTabIndex(index)}
-              className={`font-bold px-4 py-3 rounded-full ${tabIndex === index && "bg-gray-300 dark:bg-white/20"} hover:cursor-pointer text-sm`}
+              className={`font-bold px-4 py-3 rounded-full ${tabIndex === index && "bg-gray-300 dark:bg-white/20"} hover:cursor-pointer text-xs sm:text-sm`}
             >
               {t.name[0].toUpperCase() + t.name.slice(1)}
             </div>

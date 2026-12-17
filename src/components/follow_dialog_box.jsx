@@ -46,7 +46,7 @@ export default function FollowDialogBox({ content, dialogRef }) {
         <div className="text-center font-bold">{title}</div>
       </div>
       <div className="px-8">
-        <div className="px-16 py-4">
+        <div className="sm:px-16 py-4">
           <SearchBar query={query} setQuery={setQuery} />
         </div>
         {filteredUsers?.length === 0 ? (
